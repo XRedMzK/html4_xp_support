@@ -1,0 +1,430 @@
+/* TO-DO LIST XP - CSS2 */
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Tahoma, Verdana, Geneva, sans-serif;
+  background: #d7e8ff;
+  color: #1c2b3a;
+}
+
+#topbar {
+  height: 46px;
+  background: #1d66b5;
+  filter: progid:DXImageTransform.Microsoft.Gradient(GradientType=0, StartColorStr=#2f7fcb, EndColorStr=#0e3b74);
+  border-bottom: 2px solid #0b2f59;
+}
+
+#brand {
+  float: left;
+  padding: 10px 16px;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.view {
+  width: 94%;
+  margin: 0 auto;
+}
+
+.hidden {
+  display: none;
+}
+
+.clear {
+  clear: both;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Auth */
+.card {
+  width: 440px;
+  margin: 60px auto 16px auto;
+  border: 1px solid #90add3;
+  background: #f8fbff;
+}
+
+.card-header {
+  background: #2b77c3;
+  color: #ffffff;
+  padding: 10px 12px;
+  font-size: 18px;
+  font-weight: bold;
+  border-bottom: 1px solid #0f3c73;
+}
+
+.tabs {
+  background: #dbe8f6;
+  padding: 8px 10px;
+  border-bottom: 1px solid #a6c0dd;
+}
+
+.tab {
+  display: inline-block;
+  padding: 4px 10px;
+  margin-right: 6px;
+  text-decoration: none;
+  font-weight: bold;
+  border: 1px solid #94b0d1;
+  background: #edf4ff;
+  color: #203c5e;
+}
+
+.tab.active {
+  background: #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+.card-body {
+  padding: 12px;
+}
+
+.auth-note {
+  width: 440px;
+  margin: 0 auto 30px auto;
+  text-align: center;
+  color: #2a4564;
+  font-size: 12px;
+}
+
+/* Forms */
+.form-row {
+  margin-bottom: 10px;
+}
+
+.form-row.inline {
+  margin-top: 6px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.inline-label {
+  display: inline;
+  font-weight: normal;
+}
+
+.input {
+  width: 96%;
+  padding: 4px;
+  border: 1px solid #90a7c2;
+  background: #ffffff;
+  color: #1f3246;
+  font-size: 12px;
+}
+
+.input.wide {
+  width: 98%;
+}
+
+.form-actions {
+  margin-top: 12px;
+}
+
+.form-msg {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #c23b2a;
+}
+
+/* Layout */
+#app-layout {
+  margin: 20px auto 40px auto;
+}
+
+#sidebar {
+  float: left;
+  width: 220px;
+}
+
+#main {
+  margin-left: 240px;
+}
+
+.panel {
+  margin-bottom: 16px;
+  border: 1px solid #93add1;
+  background: #f6faff;
+}
+
+.panel-title {
+  background: #cfe0f3;
+  padding: 8px 10px;
+  border-bottom: 1px solid #a7c1de;
+  font-weight: bold;
+  color: #1f3856;
+}
+
+.panel-body {
+  padding: 10px;
+}
+
+.panel-body.small {
+  font-size: 12px;
+  color: #2c4b6e;
+}
+
+.tip {
+  margin-bottom: 6px;
+}
+
+.row {
+  margin-bottom: 10px;
+}
+
+.stack {
+  margin-bottom: 4px;
+}
+
+.filters {
+  float: left;
+}
+
+.filter-link {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 3px 8px;
+  border: 1px solid #9bb6d7;
+  background: #eaf2ff;
+  text-decoration: none;
+  color: #23415e;
+  font-weight: bold;
+}
+
+.filter-link.active {
+  background: #ffffff;
+  border-color: #5f86b4;
+}
+
+.actions {
+  float: right;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid #3a5f89;
+  background: #e1e7f0;
+  color: #173454;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.btn.primary {
+  background: #5fae4c;
+  border-color: #2f6e2b;
+  color: #ffffff;
+}
+
+.btn.danger {
+  background: #c84b38;
+  border-color: #7b2318;
+  color: #ffffff;
+}
+
+/* Notes */
+#note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.note-item {
+  padding: 10px;
+  border-bottom: 1px solid #c2d2e7;
+  background: #ffffff;
+}
+
+.note-item.done {
+  background: #edf5ed;
+  color: #4a6b4a;
+}
+
+.note-check {
+  float: left;
+  width: 24px;
+}
+
+.note-main {
+  margin-left: 30px;
+  margin-right: 90px;
+}
+
+.note-title {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.note-meta {
+  font-size: 11px;
+  color: #4a6380;
+  margin-bottom: 6px;
+}
+
+.note-body {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.note-actions {
+  float: right;
+  width: 80px;
+  text-align: right;
+}
+
+.note-actions a {
+  display: block;
+  margin-bottom: 6px;
+  color: #1f3c5e;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.note-actions a:hover {
+  text-decoration: underline;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border: 1px solid #788ea8;
+  background: #e8f0ff;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.badge.low {
+  background: #ecf5ff;
+  border-color: #7aa0cc;
+}
+
+.badge.normal {
+  background: #fff2cc;
+  border-color: #c1a24a;
+}
+
+.badge.high {
+  background: #ffd9d5;
+  border-color: #cc5b4e;
+}
+
+.empty {
+  padding: 16px;
+  text-align: center;
+  color: #56708b;
+}
+
+/* Progress */
+.progress {
+  height: 12px;
+  border: 1px solid #3b5f89;
+  background: #dbe8f6;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 12px;
+  width: 0;
+  background: #7cc05b;
+}
+
+.progress-text {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #2c4b6e;
+}
+
+.stats {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.stat {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Modals */
+#modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #000000;
+  filter: alpha(opacity=55);
+  opacity: 0.55;
+  z-index: 90;
+}
+
+#modal-shim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  filter: alpha(opacity=0);
+}
+
+.modal {
+  position: absolute;
+  width: 420px;
+  border: 2px solid #274c77;
+  background: #ffffff;
+  z-index: 100;
+}
+
+.modal-title {
+  background: #2c78c8;
+  color: #ffffff;
+  padding: 8px 12px;
+  font-weight: bold;
+  border-bottom: 1px solid #0b2f59;
+}
+
+.modal-body {
+  padding: 12px;
+  background: #f8fbff;
+}
+
+.modal-actions {
+  padding: 10px;
+  text-align: right;
+  background: #e3efff;
+  border-top: 1px solid #b4cae6;
+}
+
+/* Misc */
+.noscript {
+  background: #ffefc7;
+  color: #6a4b1a;
+  padding: 10px;
+  text-align: center;
+}
+
+/* Narrow layout */
+body.narrow #sidebar {
+  float: none;
+  width: auto;
+}
+
+body.narrow #main {
+  margin-left: 0;
+}
+
+body.narrow .actions {
+  float: none;
+  margin-top: 8px;
+}
+
+body.narrow .filters {
+  float: none;
+}
