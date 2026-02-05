@@ -1,195 +1,211 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<!doctype html>
+<html lang="ru">
 <head>
-  <title>СПИСОК ДЕЛ XP</title>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <link rel="stylesheet" type="text/css" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <title>TO-DO LIST XP</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="topbar">
-    <div id="brand">СПИСОК ДЕЛ XP</div>
-    <div class="clear"></div>
-  </div>
-
-  <div id="view-auth" class="view">
-    <div class="card">
-      <div class="card-header">Добро пожаловать</div>
-      <div class="tabs">
-        <a href="#" id="tab-login" class="tab active">Вход</a>
-        <a href="#" id="tab-register" class="tab">Регистрация</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <div class="brand__mark">XP</div>
+        <div class="brand__text">
+          <div class="brand__title">TO-DO LIST XP</div>
+          <div class="brand__tag">Личный центр задач</div>
+        </div>
       </div>
-      <div class="card-body">
-        <form id="form-login" class="form">
-          <div class="form-row">
-            <label for="login-nick">Ник</label>
-            <input type="text" id="login-nick" class="input" maxlength="24">
-          </div>
-          <div class="form-row">
-            <label for="login-pass">Пароль</label>
-            <input type="password" id="login-pass" class="input" maxlength="32">
-          </div>
-          <div class="form-row inline">
-            <input type="checkbox" id="login-remember">
-            <label for="login-remember" class="inline-label">Запомнить ник</label>
-          </div>
-          <div class="form-actions">
-            <input type="submit" value="Войти" class="btn primary">
-          </div>
-          <div class="form-msg" id="login-msg"></div>
-        </form>
-
-        <form id="form-register" class="form hidden">
-          <div class="form-row">
-            <label for="reg-nick">Ник</label>
-            <input type="text" id="reg-nick" class="input" maxlength="24">
-          </div>
-          <div class="form-row">
-            <label for="reg-pass">Пароль</label>
-            <input type="password" id="reg-pass" class="input" maxlength="32">
-          </div>
-          <div class="form-row">
-            <label for="reg-pass2">Повтор пароля</label>
-            <input type="password" id="reg-pass2" class="input" maxlength="32">
-          </div>
-          <div class="form-actions">
-            <input type="submit" value="Создать аккаунт" class="btn primary">
-          </div>
-          <div class="form-msg" id="register-msg"></div>
-        </form>
-      </div>
+      <div class="topbar__meta" id="session-pill">Локальное хранилище</div>
     </div>
-    <div class="auth-note">
-      Данные сохраняются локально в вашем браузере. Используйте любой ник и пароль.
-    </div>
-  </div>
+  </header>
 
-  <div id="view-app" class="view hidden">
-    <div id="app-layout">
-      <div id="sidebar">
-        <div class="panel">
-          <div class="panel-title">Сеанс</div>
-          <div class="panel-body">
-            <div class="user-line">Пользователь: <span id="user-name"></span></div>
-            <div class="user-actions">
-              <a href="#" id="logout" class="btn">Выйти</a>
-            </div>
+  <main class="shell">
+    <section id="view-auth" class="view">
+      <div class="card auth-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Добро пожаловать</div>
+            <div class="card-subtitle">Войдите или создайте локальный аккаунт.</div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Аутентификация">
+            <button type="button" id="tab-login" class="tab active" role="tab" aria-selected="true" aria-controls="form-login">Вход</button>
+            <button type="button" id="tab-register" class="tab" role="tab" aria-selected="false" aria-controls="form-register">Регистрация</button>
           </div>
         </div>
-
-        <div class="panel">
-          <div class="panel-title">Прогресс</div>
-          <div class="panel-body">
-            <div class="progress">
-              <div class="progress-bar" id="progress-bar"></div>
+        <div class="card-body">
+          <form id="form-login" class="form" autocomplete="on">
+            <div class="form-row">
+              <label for="login-nick">Ник</label>
+              <input type="text" id="login-nick" class="input" maxlength="24" autocomplete="username">
             </div>
-            <div class="progress-text" id="progress-text">0%</div>
-            <div class="stats">
-              <span class="stat"><span id="count-left">0</span> осталось</span>
-              <span class="stat"><span id="count-done">0</span> выполнено</span>
-              <span class="stat"><span id="count-total">0</span> всего</span>
+            <div class="form-row">
+              <label for="login-pass">Пароль</label>
+              <input type="password" id="login-pass" class="input" maxlength="32" autocomplete="current-password">
             </div>
-          </div>
-        </div>
+            <div class="form-row inline">
+              <input type="checkbox" id="login-remember" class="checkbox">
+              <label for="login-remember" class="inline-label">Запомнить ник</label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Войти</button>
+            </div>
+            <div class="form-msg" id="login-msg" aria-live="polite"></div>
+          </form>
 
-        <div class="panel">
-          <div class="panel-title">Подсказки</div>
-          <div class="panel-body small">
-            <div class="tip">Выставляйте приоритет для важных дел.</div>
-            <div class="tip">Задавайте срок, чтобы не терять фокус.</div>
-            <div class="tip">Очищайте выполненные, чтобы список был чистым.</div>
-          </div>
+          <form id="form-register" class="form hidden" autocomplete="on">
+            <div class="form-row">
+              <label for="reg-nick">Ник</label>
+              <input type="text" id="reg-nick" class="input" maxlength="24" autocomplete="username">
+            </div>
+            <div class="form-row">
+              <label for="reg-pass">Пароль</label>
+              <input type="password" id="reg-pass" class="input" maxlength="32" autocomplete="new-password">
+            </div>
+            <div class="form-row">
+              <label for="reg-pass2">Повтор пароля</label>
+              <input type="password" id="reg-pass2" class="input" maxlength="32" autocomplete="new-password">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Создать аккаунт</button>
+            </div>
+            <div class="form-msg" id="register-msg" aria-live="polite"></div>
+          </form>
         </div>
       </div>
+      <p class="auth-note">Данные сохраняются локально в вашем браузере. Используйте любой ник и пароль.</p>
+    </section>
 
-      <div id="main">
-        <div class="panel">
-          <div class="panel-title">Панель команд</div>
-          <div class="panel-body">
-            <div class="row">
-              <label for="search" class="stack">Поиск</label>
-              <input type="text" id="search" class="input wide" value="">
-            </div>
-            <div class="row">
-              <label for="sort" class="stack">Сортировка</label>
-              <select id="sort" class="input">
-                <option value="updated_desc">Сначала новые</option>
-                <option value="updated_asc">Сначала старые</option>
-                <option value="title_asc">По названию А-Я</option>
-                <option value="title_desc">По названию Я-А</option>
-              </select>
-            </div>
-            <div class="row">
-              <div class="filters">
-                <a href="#" class="filter-link active" rel="all">Все</a>
-                <a href="#" class="filter-link" rel="active">Активные</a>
-                <a href="#" class="filter-link" rel="completed">Выполненные</a>
+    <section id="view-app" class="view hidden">
+      <div id="app-layout" class="app-grid">
+        <aside class="sidebar">
+          <div class="panel">
+            <div class="panel-title">Сеанс</div>
+            <div class="panel-body">
+              <div class="user-line">Пользователь: <span id="user-name"></span></div>
+              <div class="user-actions">
+                <button type="button" id="logout" class="btn ghost">Выйти</button>
               </div>
-              <div class="actions">
-                <a href="#" id="btn-add" class="btn primary">Новая заметка</a>
-                <a href="#" id="btn-toggle-all" class="btn">Переключить все</a>
-                <a href="#" id="btn-clear-completed" class="btn">Очистить выполненные</a>
-              </div>
-              <div class="clear"></div>
             </div>
           </div>
-        </div>
 
-        <div class="panel">
-          <div class="panel-title">Заметки</div>
-          <div class="panel-body">
-            <ul id="note-list"></ul>
-            <div id="empty-state" class="empty hidden">Нет заметок по фильтру.</div>
+          <div class="panel">
+            <div class="panel-title">Прогресс</div>
+            <div class="panel-body">
+              <div class="progress" aria-hidden="true">
+                <div class="progress-bar" id="progress-bar"></div>
+              </div>
+              <div class="progress-text" id="progress-text">0%</div>
+              <div class="stats">
+                <span class="stat"><span id="count-left">0</span> осталось</span>
+                <span class="stat"><span id="count-done">0</span> выполнено</span>
+                <span class="stat"><span id="count-total">0</span> всего</span>
+              </div>
+            </div>
           </div>
-        </div>
+
+          <div class="panel">
+            <div class="panel-title">Подсказки</div>
+            <div class="panel-body small">
+              <div class="tip">Выставляйте приоритет для важных дел.</div>
+              <div class="tip">Задавайте срок, чтобы не терять фокус.</div>
+              <div class="tip">Очищайте выполненные, чтобы список был чистым.</div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="main">
+          <div class="panel">
+            <div class="panel-title">Панель команд</div>
+            <div class="panel-body">
+              <div class="row">
+                <label for="search" class="stack">Поиск</label>
+                <input type="search" id="search" class="input wide" value="" placeholder="Поиск по названию и описанию">
+              </div>
+              <div class="row">
+                <label for="sort" class="stack">Сортировка</label>
+                <select id="sort" class="input">
+                  <option value="updated_desc">Сначала новые</option>
+                  <option value="updated_asc">Сначала старые</option>
+                  <option value="title_asc">По названию А-Я</option>
+                  <option value="title_desc">По названию Я-А</option>
+                </select>
+              </div>
+              <div class="row row-split">
+                <div class="filters" role="group" aria-label="Фильтр">
+                  <button type="button" class="filter-link active" data-filter="all" aria-pressed="true">Все</button>
+                  <button type="button" class="filter-link" data-filter="active" aria-pressed="false">Активные</button>
+                  <button type="button" class="filter-link" data-filter="completed" aria-pressed="false">Выполненные</button>
+                </div>
+                <div class="actions">
+                  <button type="button" id="btn-add" class="btn primary">Новая заметка</button>
+                  <button type="button" id="btn-toggle-all" class="btn">Переключить все</button>
+                  <button type="button" id="btn-clear-completed" class="btn danger ghost">Очистить выполненные</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Заметки</div>
+            <div class="panel-body">
+              <ul id="note-list" class="note-list" aria-live="polite"></ul>
+              <div id="empty-state" class="empty hidden">Нет заметок по фильтру.</div>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="clear"></div>
+    </section>
+  </main>
+
+  <div id="modal-mask" class="hidden" tabindex="-1" aria-hidden="true"></div>
+
+  <div id="modal-note" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-note-title">Новая заметка</div>
+      <form id="modal-form">
+        <div class="modal-body">
+          <div class="form-row">
+            <label for="note-title">Название</label>
+            <input type="text" id="note-title" class="input wide" maxlength="80" required>
+          </div>
+          <div class="form-row">
+            <label for="note-body">Описание</label>
+            <textarea id="note-body" class="input wide" rows="5" placeholder="Что нужно сделать?"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="note-priority">Приоритет</label>
+            <select id="note-priority" class="input">
+              <option value="low">Низкий</option>
+              <option value="normal" selected>Обычный</option>
+              <option value="high">Высокий</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="note-due">Срок</label>
+            <input type="date" id="note-due" class="input">
+          </div>
+          <div class="form-msg" id="note-msg" aria-live="polite"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" id="note-save" class="btn primary">Сохранить</button>
+          <button type="button" id="modal-cancel" class="btn">Отмена</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <div id="modal-mask" class="hidden"></div>
-  <iframe id="modal-shim" class="hidden" frameborder="0" src="javascript:false"></iframe>
-
-  <div id="modal-note" class="modal hidden">
-    <div class="modal-title" id="modal-note-title">Новая заметка</div>
-    <form id="modal-form">
+  <div id="modal-confirm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-confirm-title">Удалить заметку?</div>
       <div class="modal-body">
-        <div class="form-row">
-          <label for="note-title">Название</label>
-          <input type="text" id="note-title" class="input wide" maxlength="80">
-        </div>
-        <div class="form-row">
-          <label for="note-body">Описание</label>
-          <textarea id="note-body" class="input wide" rows="5"></textarea>
-        </div>
-        <div class="form-row">
-          <label for="note-priority">Приоритет</label>
-          <select id="note-priority" class="input">
-            <option value="low">Низкий</option>
-            <option value="normal" selected="selected">Обычный</option>
-            <option value="high">Высокий</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label for="note-due">Срок (ГГГГ-ММ-ДД)</label>
-          <input type="text" id="note-due" class="input" maxlength="10">
-        </div>
-        <div class="form-msg" id="note-msg"></div>
+        Эта заметка будет удалена навсегда.
       </div>
       <div class="modal-actions">
-        <input type="submit" value="Сохранить" id="note-save" class="btn primary">
-        <input type="button" value="Отмена" id="modal-cancel" class="btn">
+        <button type="button" id="confirm-ok" class="btn danger">Удалить</button>
+        <button type="button" id="confirm-cancel" class="btn">Отмена</button>
       </div>
-    </form>
-  </div>
-
-  <div id="modal-confirm" class="modal hidden">
-    <div class="modal-title">Удалить заметку?</div>
-    <div class="modal-body">
-      Эта заметка будет удалена навсегда.
-    </div>
-    <div class="modal-actions">
-      <input type="button" value="Удалить" id="confirm-ok" class="btn danger">
-      <input type="button" value="Отмена" id="confirm-cancel" class="btn">
     </div>
   </div>
 
@@ -197,12 +213,6 @@
     <div class="noscript">Для работы приложения нужен JavaScript.</div>
   </noscript>
 
-  <script type="text/javascript" src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
-  <script type="text/javascript">
-    if (!window.jQuery) {
-      alert("Не удалось загрузить jQuery. Разместите jquery-1.12.4.min.js локально или подключите интернет.");
-    }
-  </script>
-  <script type="text/javascript" src="js/app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

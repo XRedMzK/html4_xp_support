@@ -1,808 +1,637 @@
-/* TO-DO LIST XP - ES3 + jQuery */
-(function ($) {
-  var STORE_KEY = "app";
-  var STORE_NAME = "todo_list_xp";
+/* TO-DO LIST XP - ES2026 */
+const STORE_KEY = "app";
 
-  var App = {
-    data: null,
-    currentUser: null,
-    filter: "all",
-    sort: "updated_desc",
-    search: "",
-    editingId: null,
-    confirmId: null,
-    modal: null
+const App = {
+  data: null,
+  currentUser: null,
+  filter: "all",
+  sort: "updated_desc",
+  search: "",
+  editingId: null,
+  confirmId: null,
+  modal: null,
+  lastFocus: null
+};
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+const dom = {
+  viewAuth: $("#view-auth"),
+  viewApp: $("#view-app"),
+  tabLogin: $("#tab-login"),
+  tabRegister: $("#tab-register"),
+  formLogin: $("#form-login"),
+  formRegister: $("#form-register"),
+  loginNick: $("#login-nick"),
+  loginPass: $("#login-pass"),
+  loginRemember: $("#login-remember"),
+  loginMsg: $("#login-msg"),
+  regNick: $("#reg-nick"),
+  regPass: $("#reg-pass"),
+  regPass2: $("#reg-pass2"),
+  registerMsg: $("#register-msg"),
+  logout: $("#logout"),
+  userName: $("#user-name"),
+  btnAdd: $("#btn-add"),
+  btnToggleAll: $("#btn-toggle-all"),
+  btnClearCompleted: $("#btn-clear-completed"),
+  search: $("#search"),
+  sort: $("#sort"),
+  filterLinks: $$(".filter-link"),
+  noteList: $("#note-list"),
+  emptyState: $("#empty-state"),
+  countTotal: $("#count-total"),
+  countDone: $("#count-done"),
+  countLeft: $("#count-left"),
+  progressBar: $("#progress-bar"),
+  progressText: $("#progress-text"),
+  modalMask: $("#modal-mask"),
+  modalNote: $("#modal-note"),
+  modalConfirm: $("#modal-confirm"),
+  modalNoteTitle: $("#modal-note-title"),
+  modalForm: $("#modal-form"),
+  noteTitle: $("#note-title"),
+  noteBody: $("#note-body"),
+  notePriority: $("#note-priority"),
+  noteDue: $("#note-due"),
+  noteMsg: $("#note-msg"),
+  modalCancel: $("#modal-cancel"),
+  confirmOk: $("#confirm-ok"),
+  confirmCancel: $("#confirm-cancel")
+};
+
+const trim = (value) => String(value ?? "").trim();
+const lower = (value) => trim(value).toLowerCase();
+
+const pad2 = (num) => String(num).padStart(2, "0");
+const formatDate = (ts) => {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+};
+
+const defaultData = () => ({
+  users: {},
+  notes: {},
+  lastUser: ""
+});
+
+const normalizeData = (data) => {
+  if (!data || typeof data !== "object") {
+    return defaultData();
+  }
+  return {
+    users: data.users ?? {},
+    notes: data.notes ?? {},
+    lastUser: data.lastUser ?? ""
   };
+};
 
-  var Storage = {
-    type: "",
-    el: null,
-    init: function () {
-      if (window.localStorage) {
-        this.type = "local";
-        return;
-      }
-      var el = document.createElement("div");
-      el.style.display = "none";
-      if (el.addBehavior) {
-        el.addBehavior("#default#userData");
-        document.body.appendChild(el);
-        this.el = el;
-        this.type = "userData";
-      } else {
-        this.type = "cookie";
-      }
-    },
-    get: function (key) {
-      if (this.type === "local") {
-        return window.localStorage.getItem(key) || "";
-      }
-      if (this.type === "userData") {
-        try {
-          this.el.load(STORE_NAME);
-          return this.el.getAttribute(key) || "";
-        } catch (e) {
-          return "";
-        }
-      }
-      return this.getCookie(key);
-    },
-    set: function (key, value) {
-      if (this.type === "local") {
-        window.localStorage.setItem(key, value);
-        return;
-      }
-      if (this.type === "userData") {
-        this.el.setAttribute(key, value);
-        this.el.save(STORE_NAME);
-        return;
-      }
-      this.setCookie(key, value, 365);
-    },
-    setCookie: function (name, value, days) {
-      var expires = "";
-      if (days) {
-        var date = new Date();
-        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-        expires = "; expires=" + date.toGMTString();
-      }
-      document.cookie = name + "=" + escape(value) + expires + "; path=/";
-    },
-    getCookie: function (name) {
-      var nameEq = name + "=";
-      var ca = document.cookie.split(';');
-      var i;
-      for (i = 0; i < ca.length; i++) {
-        var c = ca[i];
-        while (c.charAt(0) === ' ') {
-          c = c.substring(1, c.length);
-        }
-        if (c.indexOf(nameEq) === 0) {
-          return unescape(c.substring(nameEq.length, c.length));
-        }
-      }
-      return "";
-    }
-  };
+const legacyParse = (raw) => {
+  try {
+    return Function(`"use strict"; return (${raw});`)();
+  } catch (err) {
+    return null;
+  }
+};
 
-  var Util = {
-    trim: function (str) {
-      return String(str).replace(/^\s+|\s+$/g, "");
-    },
-    esc: function (str) {
-      var s = String(str);
-      s = s.replace(/&/g, "&amp;");
-      s = s.replace(/</g, "&lt;");
-      s = s.replace(/>/g, "&gt;");
-      s = s.replace(/\"/g, "&quot;");
-      return s;
-    },
-    nl2br: function (str) {
-      var s = Util.esc(str);
-      s = s.replace(/\r\n/g, "<br>");
-      s = s.replace(/\n/g, "<br>");
-      s = s.replace(/\r/g, "<br>");
-      return s;
-    },
-    lower: function (str) {
-      return String(str).toLowerCase();
-    },
-    pad2: function (num) {
-      return num < 10 ? "0" + num : String(num);
-    },
-    formatDate: function (ts) {
-      var d = new Date(ts);
-      var y = d.getFullYear();
-      var m = Util.pad2(d.getMonth() + 1);
-      var day = Util.pad2(d.getDate());
-      var h = Util.pad2(d.getHours());
-      var min = Util.pad2(d.getMinutes());
-      return y + "-" + m + "-" + day + " " + h + ":" + min;
-    },
-    stringify: function (obj) {
-      var t = typeof obj;
-      if (obj === null) {
-        return "null";
-      }
-      if (t === "string") {
-        return '"' + Util.escapeString(obj) + '"';
-      }
-      if (t === "number" || t === "boolean") {
-        return String(obj);
-      }
-      if (obj instanceof Array) {
-        return Util.stringifyArray(obj);
-      }
-      if (t === "object") {
-        return Util.stringifyObject(obj);
-      }
-      return "null";
-    },
-    escapeString: function (str) {
-      var s = String(str);
-      s = s.replace(/\\/g, "\\\\");
-      s = s.replace(/\"/g, "\\\"");
-      s = s.replace(/\r/g, "\\r");
-      s = s.replace(/\n/g, "\\n");
-      s = s.replace(/\t/g, "\\t");
-      return s;
-    },
-    stringifyArray: function (arr) {
-      var i;
-      var out = [];
-      for (i = 0; i < arr.length; i++) {
-        out[out.length] = Util.stringify(arr[i]);
-      }
-      return "[" + out.join(",") + "]";
-    },
-    stringifyObject: function (obj) {
-      var out = [];
-      var k;
-      for (k in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, k)) {
-          out[out.length] = Util.stringify(k) + ":" + Util.stringify(obj[k]);
-        }
-      }
-      return "{" + out.join(",") + "}";
-    },
-    parse: function (str) {
-      if (!str) {
-        return null;
-      }
-      try {
-        return eval("(" + str + ")");
-      } catch (e) {
-        return null;
-      }
-    }
-  };
+const loadData = () => {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (!raw) {
+    return defaultData();
+  }
+  try {
+    return normalizeData(JSON.parse(raw));
+  } catch (err) {
+    const legacy = legacyParse(raw);
+    return legacy ? normalizeData(legacy) : defaultData();
+  }
+};
 
-  function defaultData() {
-    return {
-      users: {},
-      notes: {},
-      lastUser: ""
-    };
+const saveData = () => {
+  localStorage.setItem(STORE_KEY, JSON.stringify(App.data));
+};
+
+const setCurrentUser = (nick) => {
+  App.currentUser = nick;
+  dom.userName.textContent = nick;
+};
+
+const getUserNotes = () => {
+  if (!App.data.notes[App.currentUser]) {
+    App.data.notes[App.currentUser] = [];
+  }
+  return App.data.notes[App.currentUser];
+};
+
+const switchAuthTab = (mode) => {
+  const isLogin = mode === "login";
+  dom.tabLogin.classList.toggle("active", isLogin);
+  dom.tabRegister.classList.toggle("active", !isLogin);
+  dom.tabLogin.setAttribute("aria-selected", String(isLogin));
+  dom.tabRegister.setAttribute("aria-selected", String(!isLogin));
+  dom.formLogin.classList.toggle("hidden", !isLogin);
+  dom.formRegister.classList.toggle("hidden", isLogin);
+  dom.loginMsg.textContent = "";
+  dom.registerMsg.textContent = "";
+};
+
+const showAuthView = () => {
+  dom.viewAuth.classList.remove("hidden");
+  dom.viewApp.classList.add("hidden");
+};
+
+const showAppView = () => {
+  dom.viewAuth.classList.add("hidden");
+  dom.viewApp.classList.remove("hidden");
+  resetViewState();
+};
+
+const resetViewState = () => {
+  App.filter = "all";
+  App.sort = "updated_desc";
+  App.search = "";
+  dom.search.value = "";
+  dom.sort.value = "updated_desc";
+  setFilter("all");
+};
+
+const handleRegister = () => {
+  const nick = trim(dom.regNick.value);
+  const pass = trim(dom.regPass.value);
+  const pass2 = trim(dom.regPass2.value);
+  let msg = "";
+
+  if (!/^[a-zA-Z0-9_]{3,24}$/.test(nick)) {
+    msg = "Ник должен быть 3-24 символа (буквы, цифры, подчёркивание).";
+  } else if (pass.length < 4) {
+    msg = "Пароль должен быть не короче 4 символов.";
+  } else if (pass !== pass2) {
+    msg = "Пароли не совпадают.";
+  } else if (App.data.users[nick]) {
+    msg = "Такой ник уже существует.";
   }
 
-  function loadData() {
-    var raw = Storage.get(STORE_KEY);
-    var data = Util.parse(raw);
-    if (!data || !data.users) {
-      return defaultData();
-    }
-    if (!data.notes) {
-      data.notes = {};
-    }
-    if (!data.lastUser) {
-      data.lastUser = "";
-    }
-    return data;
+  if (msg) {
+    dom.registerMsg.textContent = msg;
+    return;
   }
 
-  function saveData() {
-    Storage.set(STORE_KEY, Util.stringify(App.data));
+  App.data.users[nick] = {
+    password: pass,
+    createdAt: Date.now()
+  };
+  App.data.notes[nick] = [];
+  App.data.lastUser = nick;
+  saveData();
+  setCurrentUser(nick);
+  showAppView();
+};
+
+const handleLogin = () => {
+  const nick = trim(dom.loginNick.value);
+  const pass = trim(dom.loginPass.value);
+  if (!nick || !pass) {
+    dom.loginMsg.textContent = "Введите ник и пароль.";
+    return;
+  }
+  const user = App.data.users[nick];
+  if (!user || user.password !== pass) {
+    dom.loginMsg.textContent = "Неверный ник или пароль.";
+    return;
+  }
+  App.data.lastUser = dom.loginRemember.checked ? nick : "";
+  saveData();
+  setCurrentUser(nick);
+  showAppView();
+};
+
+const handleLogout = () => {
+  App.currentUser = null;
+  dom.loginPass.value = "";
+  showAuthView();
+};
+
+const openNoteModal = (note) => {
+  App.editingId = note ? note.id : null;
+  dom.modalNoteTitle.textContent = note ? "Редактировать заметку" : "Новая заметка";
+  dom.noteTitle.value = note ? note.title : "";
+  dom.noteBody.value = note ? note.body : "";
+  dom.notePriority.value = note ? note.priority : "normal";
+  dom.noteDue.value = note ? note.due : "";
+  dom.noteMsg.textContent = "";
+  showModal(dom.modalNote);
+};
+
+const saveNoteFromModal = () => {
+  const title = trim(dom.noteTitle.value);
+  const body = trim(dom.noteBody.value);
+  const priority = dom.notePriority.value;
+  const due = trim(dom.noteDue.value);
+
+  if (!title) {
+    dom.noteMsg.textContent = "Название обязательно.";
+    return;
+  }
+  if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) {
+    dom.noteMsg.textContent = "Срок должен быть в формате ГГГГ-ММ-ДД.";
+    return;
   }
 
-  function bindEvents() {
-    $("#tab-login").click(function (e) {
-      e.preventDefault();
-      switchAuthTab("login");
-    });
-    $("#tab-register").click(function (e) {
-      e.preventDefault();
-      switchAuthTab("register");
-    });
+  if (App.editingId) {
+    updateNote(App.editingId, title, body, priority, due);
+  } else {
+    addNote(title, body, priority, due);
+  }
+  closeModal();
+};
 
-    $("#form-login").submit(function (e) {
-      e.preventDefault();
-      handleLogin();
-    });
+const generateId = () => {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return `n_${crypto.randomUUID()}`;
+  }
+  return `n${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+};
 
-    $("#form-register").submit(function (e) {
-      e.preventDefault();
-      handleRegister();
-    });
+const addNote = (title, body, priority, due) => {
+  const list = getUserNotes();
+  const now = Date.now();
+  list.push({
+    id: generateId(),
+    title,
+    body,
+    priority,
+    due,
+    completed: false,
+    createdAt: now,
+    updatedAt: now
+  });
+  saveData();
+  renderList();
+};
 
-    $("#logout").click(function (e) {
-      e.preventDefault();
-      handleLogout();
-    });
+const updateNote = (id, title, body, priority, due) => {
+  const list = getUserNotes();
+  const note = list.find((item) => item.id === id);
+  if (!note) {
+    return;
+  }
+  note.title = title;
+  note.body = body;
+  note.priority = priority;
+  note.due = due;
+  note.updatedAt = Date.now();
+  saveData();
+  renderList();
+};
 
-    $("#btn-add").click(function (e) {
-      e.preventDefault();
-      openNoteModal(null);
-    });
+const openConfirm = (id) => {
+  App.confirmId = id;
+  showModal(dom.modalConfirm);
+};
 
-    $("#btn-toggle-all").click(function (e) {
-      e.preventDefault();
-      toggleAll();
-    });
+const deleteConfirmed = () => {
+  if (!App.confirmId) {
+    closeModal();
+    return;
+  }
+  deleteNote(App.confirmId);
+  App.confirmId = null;
+  closeModal();
+};
 
-    $("#btn-clear-completed").click(function (e) {
-      e.preventDefault();
-      clearCompleted();
-    });
+const deleteNote = (id) => {
+  const list = getUserNotes();
+  App.data.notes[App.currentUser] = list.filter((item) => item.id !== id);
+  saveData();
+  renderList();
+};
 
-    $("#modal-cancel").click(function () {
-      closeModal();
-    });
+const toggleNote = (id) => {
+  const list = getUserNotes();
+  const note = list.find((item) => item.id === id);
+  if (!note) {
+    return;
+  }
+  note.completed = !note.completed;
+  note.updatedAt = Date.now();
+  saveData();
+  renderList();
+};
 
-    $("#modal-form").submit(function (e) {
-      e.preventDefault();
-      saveNoteFromModal();
-    });
+const toggleAll = () => {
+  const list = getUserNotes();
+  const hasOpen = list.some((item) => !item.completed);
+  list.forEach((item) => {
+    item.completed = hasOpen;
+    item.updatedAt = Date.now();
+  });
+  saveData();
+  renderList();
+};
 
-    $("#confirm-ok").click(function () {
-      deleteConfirmed();
-    });
+const clearCompleted = () => {
+  const list = getUserNotes();
+  App.data.notes[App.currentUser] = list.filter((item) => !item.completed);
+  saveData();
+  renderList();
+};
 
-    $("#confirm-cancel").click(function () {
-      closeModal();
-    });
+const setFilter = (value) => {
+  App.filter = value;
+  dom.filterLinks.forEach((btn) => {
+    const target = btn.dataset.filter || btn.getAttribute("rel");
+    const isActive = target === value;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+  renderList();
+};
 
-    $("#search").keyup(function () {
-      App.search = Util.lower(Util.trim($(this).val()));
-      renderList();
-    });
+const compareNotes = (a, b) => {
+  if (App.sort === "updated_desc") {
+    return b.updatedAt - a.updatedAt;
+  }
+  if (App.sort === "updated_asc") {
+    return a.updatedAt - b.updatedAt;
+  }
+  if (App.sort === "title_asc") {
+    return lower(a.title) > lower(b.title) ? 1 : -1;
+  }
+  if (App.sort === "title_desc") {
+    return lower(a.title) < lower(b.title) ? 1 : -1;
+  }
+  return 0;
+};
 
-    $("#sort").change(function () {
-      App.sort = $(this).val();
-      renderList();
-    });
+const getNoteId = (element) => {
+  const li = element.closest("li");
+  if (!li) {
+    return "";
+  }
+  if (li.dataset.noteId) {
+    return li.dataset.noteId;
+  }
+  if (li.id) {
+    return li.id.replace(/^note-/, "");
+  }
+  return "";
+};
 
-    $(".filter-link").click(function (e) {
-      e.preventDefault();
-      setFilter($(this).attr("rel"));
-    });
+const buildNoteElement = (note) => {
+  const priority = note.priority || "normal";
+  const label = priority === "low" ? "Низкий" : priority === "high" ? "Высокий" : "Обычный";
 
-    $("#note-list").on("click", ".note-edit", function (e) {
-      e.preventDefault();
-      var id = getNoteId($(this));
-      var note = findNoteById(id);
+  const li = document.createElement("li");
+  li.className = `note-item${note.completed ? " done" : ""}`;
+  li.id = `note-${note.id}`;
+  li.dataset.noteId = note.id;
+
+  const checkWrap = document.createElement("label");
+  checkWrap.className = "note-check";
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "note-toggle";
+  checkbox.checked = note.completed;
+  checkbox.setAttribute("aria-label", "Отметить выполненной");
+  checkWrap.appendChild(checkbox);
+
+  const main = document.createElement("div");
+  main.className = "note-main";
+
+  const title = document.createElement("div");
+  title.className = "note-title";
+  title.textContent = note.title;
+
+  const badge = document.createElement("span");
+  badge.className = `badge ${priority}`;
+  badge.textContent = label;
+  title.appendChild(badge);
+
+  const meta = document.createElement("div");
+  meta.className = "note-meta";
+  const updated = document.createElement("span");
+  updated.className = "meta-chip";
+  updated.textContent = `Обновлено: ${formatDate(note.updatedAt)}`;
+  const due = document.createElement("span");
+  due.className = "meta-chip";
+  due.textContent = `Срок: ${note.due || "—"}`;
+  meta.append(updated, due);
+
+  const body = document.createElement("div");
+  body.className = "note-body";
+  body.textContent = note.body || "";
+
+  main.append(title, meta, body);
+
+  const actions = document.createElement("div");
+  actions.className = "note-actions";
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "note-edit";
+  editBtn.textContent = "Править";
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "note-delete";
+  deleteBtn.textContent = "Удалить";
+
+  actions.append(editBtn, deleteBtn);
+
+  li.append(checkWrap, main, actions);
+  return li;
+};
+
+const renderList = () => {
+  if (!App.currentUser) {
+    return;
+  }
+  const list = getUserNotes();
+  const filtered = list.filter((note) => {
+    if (App.filter === "active" && note.completed) {
+      return false;
+    }
+    if (App.filter === "completed" && !note.completed) {
+      return false;
+    }
+    if (App.search) {
+      const text = lower(`${note.title} ${note.body}`);
+      if (!text.includes(App.search)) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  filtered.sort(compareNotes);
+
+  const fragment = document.createDocumentFragment();
+  filtered.forEach((note) => fragment.appendChild(buildNoteElement(note)));
+  dom.noteList.replaceChildren(fragment);
+
+  dom.emptyState.classList.toggle("hidden", filtered.length > 0);
+  updateStats();
+};
+
+const updateStats = () => {
+  const list = getUserNotes();
+  const total = list.length;
+  const done = list.filter((item) => item.completed).length;
+  const left = total - done;
+  dom.countTotal.textContent = total;
+  dom.countDone.textContent = done;
+  dom.countLeft.textContent = left;
+  const percent = total ? Math.round((done * 100) / total) : 0;
+  dom.progressBar.style.width = `${percent}%`;
+  dom.progressText.textContent = `${percent}%`;
+};
+
+const showModal = (modal) => {
+  App.modal = modal;
+  App.lastFocus = document.activeElement;
+  document.body.classList.add("modal-open");
+  dom.modalMask.classList.remove("hidden");
+  modal.classList.remove("hidden");
+  const focusTarget = modal.querySelector("input, textarea, select, button");
+  if (focusTarget) {
+    focusTarget.focus();
+  }
+};
+
+const closeModal = () => {
+  if (!App.modal) {
+    return;
+  }
+  const wasConfirm = App.modal === dom.modalConfirm;
+  const wasNote = App.modal === dom.modalNote;
+  App.modal.classList.add("hidden");
+  App.modal = null;
+  dom.modalMask.classList.add("hidden");
+  document.body.classList.remove("modal-open");
+  dom.noteMsg.textContent = "";
+  if (wasConfirm) {
+    App.confirmId = null;
+  }
+  if (wasNote) {
+    App.editingId = null;
+  }
+  if (App.lastFocus && typeof App.lastFocus.focus === "function") {
+    App.lastFocus.focus();
+  }
+};
+
+const bindEvents = () => {
+  dom.tabLogin.addEventListener("click", () => switchAuthTab("login"));
+  dom.tabRegister.addEventListener("click", () => switchAuthTab("register"));
+
+  dom.formLogin.addEventListener("submit", (event) => {
+    event.preventDefault();
+    handleLogin();
+  });
+
+  dom.formRegister.addEventListener("submit", (event) => {
+    event.preventDefault();
+    handleRegister();
+  });
+
+  dom.logout.addEventListener("click", (event) => {
+    event.preventDefault();
+    handleLogout();
+  });
+
+  dom.btnAdd.addEventListener("click", (event) => {
+    event.preventDefault();
+    openNoteModal(null);
+  });
+
+  dom.btnToggleAll.addEventListener("click", (event) => {
+    event.preventDefault();
+    toggleAll();
+  });
+
+  dom.btnClearCompleted.addEventListener("click", (event) => {
+    event.preventDefault();
+    clearCompleted();
+  });
+
+  dom.modalCancel.addEventListener("click", () => closeModal());
+
+  dom.modalForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveNoteFromModal();
+  });
+
+  dom.confirmOk.addEventListener("click", () => deleteConfirmed());
+  dom.confirmCancel.addEventListener("click", () => closeModal());
+
+  dom.search.addEventListener("input", () => {
+    App.search = lower(dom.search.value);
+    renderList();
+  });
+
+  dom.sort.addEventListener("change", () => {
+    App.sort = dom.sort.value;
+    renderList();
+  });
+
+  dom.filterLinks.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const value = btn.dataset.filter || btn.getAttribute("rel");
+      if (value) {
+        setFilter(value);
+      }
+    });
+  });
+
+  dom.noteList.addEventListener("click", (event) => {
+    const editBtn = event.target.closest(".note-edit");
+    const deleteBtn = event.target.closest(".note-delete");
+    if (editBtn) {
+      const id = getNoteId(editBtn);
+      const note = getUserNotes().find((item) => item.id === id);
       if (note) {
         openNoteModal(note);
       }
-    });
-
-    $("#note-list").on("click", ".note-delete", function (e) {
-      e.preventDefault();
-      var id = getNoteId($(this));
-      openConfirm(id);
-    });
-
-    $("#note-list").on("click", ".note-toggle", function () {
-      var id = getNoteId($(this));
-      toggleNote(id);
-    });
-
-    $(window).resize(function () {
-      syncLayout();
-      syncModal();
-    });
-
-    $(window).scroll(function () {
-      syncModal();
-    });
-
-    $(document).keydown(function (e) {
-      e = e || window.event;
-      if (e.keyCode === 27) {
-        closeModal();
-      }
-    });
-  }
-
-  function switchAuthTab(mode) {
-    if (mode === "login") {
-      $("#tab-login").addClass("active");
-      $("#tab-register").removeClass("active");
-      $("#form-login").removeClass("hidden");
-      $("#form-register").addClass("hidden");
-      $("#login-msg").text("");
-    } else {
-      $("#tab-register").addClass("active");
-      $("#tab-login").removeClass("active");
-      $("#form-register").removeClass("hidden");
-      $("#form-login").addClass("hidden");
-      $("#register-msg").text("");
-    }
-  }
-
-  function showAuthView() {
-    $("#view-auth").removeClass("hidden");
-    $("#view-app").addClass("hidden");
-  }
-
-  function showAppView() {
-    $("#view-auth").addClass("hidden");
-    $("#view-app").removeClass("hidden");
-    resetViewState();
-  }
-
-  function resetViewState() {
-    App.filter = "all";
-    App.sort = "updated_desc";
-    App.search = "";
-    $("#search").val("");
-    $("#sort").val("updated_desc");
-    setFilter("all");
-  }
-
-  function handleRegister() {
-    var nick = Util.trim($("#reg-nick").val());
-    var pass = Util.trim($("#reg-pass").val());
-    var pass2 = Util.trim($("#reg-pass2").val());
-    var msg = "";
-
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(nick)) {
-      msg = "Ник должен быть 3-24 символа (буквы, цифры, подчёркивание).";
-    } else if (pass.length < 4) {
-      msg = "Пароль должен быть не короче 4 символов.";
-    } else if (pass !== pass2) {
-      msg = "Пароли не совпадают.";
-    } else if (App.data.users[nick]) {
-      msg = "Такой ник уже существует.";
-    }
-
-    if (msg) {
-      $("#register-msg").text(msg);
       return;
     }
-
-    App.data.users[nick] = {
-      password: pass,
-      createdAt: new Date().getTime()
-    };
-    App.data.notes[nick] = [];
-    App.data.lastUser = nick;
-    saveData();
-    setCurrentUser(nick);
-    showAppView();
-  }
-
-  function handleLogin() {
-    var nick = Util.trim($("#login-nick").val());
-    var pass = Util.trim($("#login-pass").val());
-    if (!nick || !pass) {
-      $("#login-msg").text("Введите ник и пароль.");
-      return;
-    }
-    var user = App.data.users[nick];
-    if (!user || user.password !== pass) {
-      $("#login-msg").text("Неверный ник или пароль.");
-      return;
-    }
-    if ($("#login-remember").attr("checked")) {
-      App.data.lastUser = nick;
-    } else {
-      App.data.lastUser = "";
-    }
-    saveData();
-    setCurrentUser(nick);
-    showAppView();
-  }
-
-  function handleLogout() {
-    App.currentUser = null;
-    $("#login-pass").val("");
-    showAuthView();
-  }
-
-  function setCurrentUser(nick) {
-    App.currentUser = nick;
-    $("#user-name").text(nick);
-  }
-
-  function getUserNotes() {
-    if (!App.data.notes[App.currentUser]) {
-      App.data.notes[App.currentUser] = [];
-    }
-    return App.data.notes[App.currentUser];
-  }
-
-  function openNoteModal(note) {
-    App.editingId = note ? note.id : null;
-    $("#modal-note-title").text(note ? "Редактировать заметку" : "Новая заметка");
-    $("#note-title").val(note ? note.title : "");
-    $("#note-body").val(note ? note.body : "");
-    $("#note-priority").val(note ? note.priority : "normal");
-    $("#note-due").val(note ? note.due : "");
-    $("#note-msg").text("");
-    showModal($("#modal-note"));
-  }
-
-  function saveNoteFromModal() {
-    var title = Util.trim($("#note-title").val());
-    var body = Util.trim($("#note-body").val());
-    var priority = $("#note-priority").val();
-    var due = Util.trim($("#note-due").val());
-
-    if (!title) {
-      $("#note-msg").text("Название обязательно.");
-      return;
-    }
-    if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) {
-      $("#note-msg").text("Срок должен быть в формате ГГГГ-ММ-ДД.");
-      return;
-    }
-
-    if (App.editingId) {
-      updateNote(App.editingId, title, body, priority, due);
-    } else {
-      addNote(title, body, priority, due);
-    }
-    closeModal();
-  }
-
-  function addNote(title, body, priority, due) {
-    var list = getUserNotes();
-    var now = new Date().getTime();
-    list[list.length] = {
-      id: generateId(),
-      title: title,
-      body: body,
-      priority: priority,
-      due: due,
-      completed: false,
-      createdAt: now,
-      updatedAt: now
-    };
-    saveData();
-    renderList();
-  }
-
-  function updateNote(id, title, body, priority, due) {
-    var list = getUserNotes();
-    var i;
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id === id) {
-        list[i].title = title;
-        list[i].body = body;
-        list[i].priority = priority;
-        list[i].due = due;
-        list[i].updatedAt = new Date().getTime();
-        break;
+    if (deleteBtn) {
+      const id = getNoteId(deleteBtn);
+      if (id) {
+        openConfirm(id);
       }
     }
-    saveData();
-    renderList();
-  }
-
-  function openConfirm(id) {
-    App.confirmId = id;
-    showModal($("#modal-confirm"));
-  }
-
-  function deleteConfirmed() {
-    if (!App.confirmId) {
-      closeModal();
-      return;
-    }
-    deleteNote(App.confirmId);
-    App.confirmId = null;
-    closeModal();
-  }
-
-  function deleteNote(id) {
-    var list = getUserNotes();
-    var out = [];
-    var i;
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id !== id) {
-        out[out.length] = list[i];
-      }
-    }
-    App.data.notes[App.currentUser] = out;
-    saveData();
-    renderList();
-  }
-
-  function toggleNote(id) {
-    var list = getUserNotes();
-    var i;
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id === id) {
-        list[i].completed = !list[i].completed;
-        list[i].updatedAt = new Date().getTime();
-        break;
-      }
-    }
-    saveData();
-    renderList();
-  }
-
-  function toggleAll() {
-    var list = getUserNotes();
-    var i;
-    var hasOpen = false;
-    for (i = 0; i < list.length; i++) {
-      if (!list[i].completed) {
-        hasOpen = true;
-        break;
-      }
-    }
-    for (i = 0; i < list.length; i++) {
-      list[i].completed = hasOpen;
-      list[i].updatedAt = new Date().getTime();
-    }
-    saveData();
-    renderList();
-  }
-
-  function clearCompleted() {
-    var list = getUserNotes();
-    var out = [];
-    var i;
-    for (i = 0; i < list.length; i++) {
-      if (!list[i].completed) {
-        out[out.length] = list[i];
-      }
-    }
-    App.data.notes[App.currentUser] = out;
-    saveData();
-    renderList();
-  }
-
-  function setFilter(value) {
-    App.filter = value;
-    $(".filter-link").removeClass("active");
-    $(".filter-link").each(function () {
-      if ($(this).attr("rel") === value) {
-        $(this).addClass("active");
-      }
-    });
-    renderList();
-  }
-
-  function renderList() {
-    if (!App.currentUser) {
-      return;
-    }
-    var list = getUserNotes();
-    var filtered = [];
-    var i;
-    for (i = 0; i < list.length; i++) {
-      var note = list[i];
-      if (App.filter === "active" && note.completed) {
-        continue;
-      }
-      if (App.filter === "completed" && !note.completed) {
-        continue;
-      }
-      if (App.search) {
-        var text = Util.lower(note.title + " " + note.body);
-        if (text.indexOf(App.search) === -1) {
-          continue;
-        }
-      }
-      filtered[filtered.length] = note;
-    }
-
-    filtered.sort(compareNotes);
-
-    var html = [];
-    for (i = 0; i < filtered.length; i++) {
-      html[html.length] = buildNoteHtml(filtered[i]);
-    }
-
-    $("#note-list").html(html.join(""));
-    if (html.length === 0) {
-      $("#empty-state").removeClass("hidden");
-    } else {
-      $("#empty-state").addClass("hidden");
-    }
-    updateStats();
-  }
-
-  function compareNotes(a, b) {
-    if (App.sort === "updated_desc") {
-      return b.updatedAt - a.updatedAt;
-    }
-    if (App.sort === "updated_asc") {
-      return a.updatedAt - b.updatedAt;
-    }
-    if (App.sort === "title_asc") {
-      var ta = Util.lower(a.title);
-      var tb = Util.lower(b.title);
-      if (ta > tb) {
-        return 1;
-      }
-      if (ta < tb) {
-        return -1;
-      }
-      return 0;
-    }
-    if (App.sort === "title_desc") {
-      var tda = Util.lower(a.title);
-      var tdb = Util.lower(b.title);
-      if (tda > tdb) {
-        return -1;
-      }
-      if (tda < tdb) {
-        return 1;
-      }
-      return 0;
-    }
-    return 0;
-  }
-
-  function buildNoteHtml(note) {
-    var title = Util.esc(note.title);
-    var body = Util.nl2br(note.body);
-    var due = note.due ? Util.esc(note.due) : "-";
-    var priority = note.priority || "normal";
-    var label = "Обычный";
-    if (priority === "low") {
-      label = "Низкий";
-    } else if (priority === "high") {
-      label = "Высокий";
-    }
-    var cls = "note-item" + (note.completed ? " done" : "");
-    var html = "";
-    html += '<li class="' + cls + '" id="note-' + note.id + '">';
-    html += '<div class="note-check"><input type="checkbox" class="note-toggle"';
-    if (note.completed) {
-      html += ' checked="checked"';
-    }
-    html += '></div>';
-    html += '<div class="note-main">';
-    html += '<div class="note-title">' + title + ' <span class="badge ' + priority + '">' + label + '</span></div>';
-    html += '<div class="note-meta">Обновлено: ' + Util.formatDate(note.updatedAt) + ' | Срок: ' + due + '</div>';
-    html += '<div class="note-body">' + body + '</div>';
-    html += '</div>';
-    html += '<div class="note-actions">';
-    html += '<a href="#" class="note-edit">Править</a>';
-    html += '<a href="#" class="note-delete">Удалить</a>';
-    html += '</div>';
-    html += '<div class="clear"></div>';
-    html += '</li>';
-    return html;
-  }
-
-  function updateStats() {
-    if (!App.currentUser) {
-      return;
-    }
-    var list = getUserNotes();
-    var total = list.length;
-    var done = 0;
-    var i;
-    for (i = 0; i < list.length; i++) {
-      if (list[i].completed) {
-        done++;
-      }
-    }
-    var left = total - done;
-    $("#count-total").text(total);
-    $("#count-done").text(done);
-    $("#count-left").text(left);
-    var percent = total ? Math.round((done * 100) / total) : 0;
-    $("#progress-bar").css("width", percent + "%");
-    $("#progress-text").text(percent + "%");
-  }
-
-  function generateId() {
-    return "n" + new Date().getTime() + "_" + Math.floor(Math.random() * 10000);
-  }
-
-  function getNoteId($el) {
-    var $li = $el.closest("li");
-    var id = $li.attr("id");
-    if (!id) {
-      return "";
-    }
-    return id.replace(/^note-/, "");
-  }
-
-  function findNoteById(id) {
-    var list = getUserNotes();
-    var i;
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id === id) {
-        return list[i];
-      }
-    }
-    return null;
-  }
-
-  function syncLayout() {
-    var w = $(window).width();
-    if (w < 760) {
-      $(document.body).addClass("narrow");
-    } else {
-      $(document.body).removeClass("narrow");
-    }
-  }
-
-  function showModal($modal) {
-    App.modal = $modal;
-    syncMask();
-    $modal.show();
-    $("#modal-mask").show();
-    $("#modal-shim").show();
-    centerModal($modal);
-  }
-
-  function closeModal() {
-    if (App.modal) {
-      App.modal.hide();
-      App.modal = null;
-    }
-    $("#modal-mask").hide();
-    $("#modal-shim").hide();
-    $("#note-msg").text("");
-  }
-
-  function syncMask() {
-    var doc = $(document);
-    var w = Math.max(doc.width(), $(window).width());
-    var h = Math.max(doc.height(), $(window).height());
-    $("#modal-mask").css({
-      width: w,
-      height: h
-    });
-    $("#modal-shim").css({
-      width: w,
-      height: h
-    });
-  }
-
-  function centerModal($modal) {
-    var win = $(window);
-    var top = win.scrollTop() + (win.height() - $modal.outerHeight()) / 2;
-    var left = win.scrollLeft() + (win.width() - $modal.outerWidth()) / 2;
-    if (top < 20) {
-      top = 20;
-    }
-    if (left < 20) {
-      left = 20;
-    }
-    $modal.css({
-      top: top,
-      left: left
-    });
-  }
-
-  function syncModal() {
-    if (App.modal) {
-      syncMask();
-      centerModal(App.modal);
-    }
-  }
-
-  $(function () {
-    Storage.init();
-    App.data = loadData();
-    bindEvents();
-
-    if (App.data.lastUser && App.data.users[App.data.lastUser]) {
-      $("#login-nick").val(App.data.lastUser);
-      $("#login-remember").attr("checked", "checked");
-    }
-
-    switchAuthTab("login");
-    showAuthView();
-    syncLayout();
   });
-})(jQuery);
+
+  dom.noteList.addEventListener("change", (event) => {
+    if (event.target.matches(".note-toggle")) {
+      const id = getNoteId(event.target);
+      if (id) {
+        toggleNote(id);
+      }
+    }
+  });
+
+  dom.modalMask.addEventListener("click", () => closeModal());
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeModal();
+    }
+  });
+};
+
+const init = () => {
+  App.data = loadData();
+  bindEvents();
+
+  if (App.data.lastUser && App.data.users[App.data.lastUser]) {
+    dom.loginNick.value = App.data.lastUser;
+    dom.loginRemember.checked = true;
+  }
+
+  switchAuthTab("login");
+  showAuthView();
+};
+
+document.addEventListener("DOMContentLoaded", init);
